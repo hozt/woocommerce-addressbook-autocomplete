@@ -1,0 +1,485 @@
+/**
+ * My Account — Address Book styles.
+ *
+ * All selectors are scoped under .wcaba-account for high specificity
+ * so active WooCommerce / theme styles don't override them.
+ */
+
+/* ==========================================================================
+   Custom properties (scoped to the address book page)
+   ========================================================================== */
+
+.wcaba-account {
+    --wcaba-primary:        var(--wp--preset--color--primary, #2271b1);
+    --wcaba-primary-light:  rgba(34, 113, 177, 0.08);
+    --wcaba-primary-ring:   rgba(34, 113, 177, 0.25);
+    --wcaba-danger:         #dc2626;
+    --wcaba-danger-light:   #fef2f2;
+    --wcaba-danger-border:  #fecaca;
+    --wcaba-green-bg:       #f0fdf4;
+    --wcaba-green-color:    #15803d; /* 5:1 on --wcaba-green-bg (WCAG AA) */
+    --wcaba-green-border:   #bbf7d0;
+    --wcaba-blue-bg:        #eff6ff;
+    --wcaba-blue-color:     #2563eb;
+    --wcaba-blue-border:    #bfdbfe;
+    --wcaba-border:         #e2e8f0;
+    --wcaba-border-hover:   #94a3b8;
+    --wcaba-radius:         10px;
+    --wcaba-shadow-sm:      0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    --wcaba-shadow-md:      0 4px 16px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+    --wcaba-ease:           0.18s ease;
+
+    max-width: 880px;
+    font-size: 0.9375rem;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.wcaba-account .wcaba-account__header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0 0 1.75rem;
+}
+
+.wcaba-account .wcaba-account__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.wcaba-account .wcaba-account__empty {
+    color: #64748b;
+    margin: 1rem 0 2rem;
+}
+
+/* ==========================================================================
+   Buttons — override all theme/WC button resets inside this scope
+   ========================================================================== */
+
+.wcaba-account .wcaba-btn,
+.wcaba-account .wcaba-btn:visited {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.3em !important;
+    padding: 0.5em 1.15em !important;
+    border-radius: 6px !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition:
+        background var(--wcaba-ease),
+        border-color var(--wcaba-ease),
+        color var(--wcaba-ease),
+        box-shadow var(--wcaba-ease) !important;
+    border: 2px solid transparent !important;
+    border-radius: 6px !important;
+    letter-spacing: 0;
+}
+
+/* Primary button: inherits background/color/border from the active theme's .button styles */
+.wcaba-account .wcaba-btn--primary:hover {
+    filter: brightness(0.9) !important;
+}
+
+/* Size override for the Add New Address button */
+.wcaba-account #wcaba-add-new-btn {
+    padding: 0.3em 0.85em !important;
+    font-size: 0.75rem !important;
+}
+
+.wcaba-account .wcaba-btn--secondary,
+.wcaba-account .wcaba-btn--secondary:visited {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border-color: var(--wcaba-border) !important;
+}
+
+.wcaba-account .wcaba-btn--secondary:hover {
+    background: #f1f5f9 !important;
+    border-color: var(--wcaba-border-hover) !important;
+}
+
+.wcaba-account .wcaba-btn--ghost,
+.wcaba-account .wcaba-btn--ghost:visited {
+    background: transparent !important;
+    color: #64748b !important;
+    border-color: var(--wcaba-border) !important;
+}
+
+.wcaba-account .wcaba-btn--ghost:hover {
+    background: #f8fafc !important;
+    color: #334155 !important;
+}
+
+.wcaba-account .wcaba-delete-form {
+    display: inline;
+}
+
+.wcaba-account .wcaba-btn--danger,
+.wcaba-account .wcaba-btn--danger:visited {
+    background: transparent !important;
+    color: var(--wcaba-danger) !important;
+    border-color: transparent !important;
+    font-size: 0.75rem !important;
+    padding-left: 0.4em !important;
+    padding-right: 0.4em !important;
+}
+
+.wcaba-account .wcaba-btn--danger:hover {
+    background: var(--wcaba-danger-light) !important;
+    border-color: var(--wcaba-danger-border) !important;
+}
+
+/* ==========================================================================
+   Address card grid
+   ========================================================================== */
+
+.wcaba-account .wcaba-account-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1rem;
+    margin: 0 0 2rem;
+}
+
+/* ==========================================================================
+   Individual card — designed to match the checkout card aesthetic
+   ========================================================================== */
+
+.wcaba-account .wcaba-account-card {
+    position: relative;
+    background: #fff;
+    border: 2px solid var(--wcaba-border);
+    border-radius: var(--wcaba-radius);
+    padding: 1rem 1.125rem 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    box-shadow: var(--wcaba-shadow-sm);
+    transition:
+        box-shadow var(--wcaba-ease),
+        border-color var(--wcaba-ease),
+        transform var(--wcaba-ease);
+}
+
+.wcaba-account .wcaba-account-card:hover {
+    box-shadow: var(--wcaba-shadow-md);
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+/* Label badge */
+.wcaba-account .wcaba-account-card__badge {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.15em 0.6em;
+    background: var(--wcaba-primary-light);
+    color: var(--wcaba-primary);
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+
+/* Default flags */
+.wcaba-account .wcaba-account-card__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.3rem;
+    min-height: 0;
+}
+
+.wcaba-account .wcaba-account-card__flags:empty {
+    display: none;
+}
+
+.wcaba-account .wcaba-account-card__flag {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 500;
+}
+
+.wcaba-account .wcaba-account-card__flag--shipping {
+    background: var(--wcaba-green-bg);
+    color: var(--wcaba-green-color);
+    border: 1px solid var(--wcaba-green-border);
+}
+
+.wcaba-account .wcaba-account-card__flag--billing {
+    background: var(--wcaba-blue-bg);
+    color: var(--wcaba-blue-color);
+    border: 1px solid var(--wcaba-blue-border);
+}
+
+/* Name */
+.wcaba-account .wcaba-account-card__name {
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+/* Company */
+.wcaba-account .wcaba-account-card__company {
+    color: #475569;
+    margin: 0;
+    font-size: 0.8125rem;
+}
+
+/* Address block */
+.wcaba-account .wcaba-account-card__address {
+    font-style: normal;
+    color: #475569;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    margin: 0.15rem 0 0.1rem;
+    flex: 1;
+}
+
+/* Phone */
+.wcaba-account .wcaba-account-card__phone {
+    margin: 0;
+    font-size: 0.8125rem;
+}
+
+.wcaba-account .wcaba-account-card__phone a {
+    color: #64748b;
+    text-decoration: none;
+}
+
+.wcaba-account .wcaba-account-card__phone a:hover {
+    color: var(--wcaba-primary);
+}
+
+/* Card actions */
+.wcaba-account .wcaba-account-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+}
+
+/* ==========================================================================
+   Form section
+   ========================================================================== */
+
+.wcaba-account .wcaba-form__heading {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    margin: 2rem 0 1.125rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--wcaba-border);
+    color: #0f172a;
+}
+
+.wcaba-account .wcaba-form {
+    background: #f8fafc;
+    border: 1.5px solid var(--wcaba-border);
+    border-radius: var(--wcaba-radius);
+    padding: 1.5rem;
+}
+
+.wcaba-account .wcaba-form__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.25rem;
+}
+
+.wcaba-account .wcaba-form__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.wcaba-account .wcaba-form__row--full {
+    grid-column: 1 / -1;
+}
+
+/* Labels */
+.wcaba-account .wcaba-form__label {
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 0.3rem !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 0 !important;
+}
+
+.wcaba-account .wcaba-form__required {
+    color: var(--wcaba-danger);
+    font-size: 0.9em;
+}
+
+.wcaba-account .wcaba-form__hint {
+    font-weight: 400;
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
+/* Inputs & selects — high specificity to beat theme resets */
+.wcaba-account .wcaba-form input.wcaba-form__input,
+.wcaba-account .wcaba-form input[type="text"].wcaba-form__input,
+.wcaba-account .wcaba-form input[type="tel"].wcaba-form__input,
+.wcaba-account .wcaba-form input[type="email"].wcaba-form__input,
+.wcaba-account .wcaba-form select.wcaba-form__input {
+    width: 100% !important;
+    padding: 0.5em 0.75em !important;
+    border: 1.5px solid var(--wcaba-border) !important;
+    border-radius: 6px !important;
+    font-size: 0.9375rem !important;
+    font-family: inherit !important;
+    background: #fff !important;
+    color: #1e293b !important;
+    transition:
+        border-color var(--wcaba-ease),
+        box-shadow var(--wcaba-ease) !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    outline: none !important;
+    margin: 0 !important;
+    height: auto !important;
+}
+
+.wcaba-account .wcaba-form select.wcaba-form__input {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.6em center !important;
+    background-size: 1em !important;
+    padding-right: 2em !important;
+    cursor: pointer !important;
+}
+
+.wcaba-account .wcaba-form input.wcaba-form__input:focus,
+.wcaba-account .wcaba-form select.wcaba-form__input:focus {
+    border-color: var(--wcaba-primary) !important;
+    box-shadow: 0 0 0 3px var(--wcaba-primary-ring) !important;
+}
+
+.wcaba-account .wcaba-form input.wcaba-form__input::placeholder {
+    color: #64748b !important;
+}
+
+/* State wrapper — fills its row */
+.wcaba-account #wcaba-state-wrapper {
+    display: contents;
+}
+
+/* Checkboxes */
+.wcaba-account .wcaba-form__checkboxes {
+    gap: 0.6rem;
+}
+
+.wcaba-account .wcaba-form__checkbox-label {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    font-size: 0.875rem !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    font-weight: 400 !important;
+}
+
+.wcaba-account .wcaba-form__checkbox {
+    width: 16px !important;
+    height: 16px !important;
+    cursor: pointer !important;
+    accent-color: var(--wcaba-primary) !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+}
+
+/* Form footer */
+.wcaba-account .wcaba-form__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--wcaba-border);
+    flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Google Places autocomplete dropdown override
+   ========================================================================== */
+
+.pac-container {
+    border-radius: 6px !important;
+    border: 1.5px solid var(--wcaba-border, #e2e8f0) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
+    font-family: inherit !important;
+    font-size: 0.875rem !important;
+    margin-top: 2px;
+}
+
+.pac-item {
+    padding: 0.4em 0.75em !important;
+    cursor: pointer !important;
+    line-height: 1.6 !important;
+    font-size: 0.875rem !important;
+    border-top-color: #f1f5f9 !important;
+}
+
+.pac-item:hover,
+.pac-item-selected {
+    background: #f8fafc !important;
+}
+
+.pac-item-query {
+    font-size: 0.875rem !important;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 600px) {
+    .wcaba-account .wcaba-account-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .wcaba-account .wcaba-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wcaba-account .wcaba-form__row--full {
+        grid-column: 1;
+    }
+
+    .wcaba-account .wcaba-account__header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Reduced motion: no lifts or transitions for people who ask the operating
+   system for less motion (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+    .wcaba-account,
+    .wcaba-account * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .wcaba-account .wcaba-account-card:hover {
+        transform: none;
+    }
+}

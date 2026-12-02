@@ -1,0 +1,23 @@
+# Dependencies (installed by composer / npm)
+/vendor/
+/node_modules/
+
+# Compiled assets: built by `npm run build`, shipped in release zips
+/build/
+/dist/
+*.zip
+
+# Local review ledger, agent and editor settings
+/.code-review/
+/.claude/
+/.superpowers/
+/docs/superpowers/
+.DS_Store
+
+# Test output
+/coverage/
+.phpunit.result.cache
+/tests/e2e/.artifacts*/
+.artifacts-run*.log
+/test-results/
+/playwright-report/

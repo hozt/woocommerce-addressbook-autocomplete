@@ -1,0 +1,3 @@
+This directory intentionally contains no build/ output: tests point
+WCABA_PLUGIN_PATH here to exercise the missing-build early return in the
+asset enqueue methods.

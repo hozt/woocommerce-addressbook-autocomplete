@@ -1,0 +1,16 @@
+# Static analysis. Run: composer analyse
+# WordPress stubs come from szepeviktor/phpstan-wordpress (auto-registered by
+# phpstan/extension-installer); WooCommerce stubs are added below.
+parameters:
+    level: 8
+    paths:
+        - woocommerce-addressbook-autocomplete.php
+        - uninstall.php
+        - includes
+        - templates
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+    scanDirectories:
+        - vendor/php-stubs/woocommerce-stubs
+    treatPhpDocTypesAsCertain: false

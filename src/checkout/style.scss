@@ -1,0 +1,846 @@
+/**
+ * Styles for the checkout block address book selector.
+ *
+ * Uses CSS custom properties so they integrate naturally with the active
+ * WooCommerce / block theme. The primary accent color inherits from the theme
+ * palette where possible, falling back to WooCommerce blue.
+ */
+
+// ---------------------------------------------------------------------------
+// Variables
+// ---------------------------------------------------------------------------
+
+$wcaba-primary:        var(--wp--preset--color--primary, #2271b1);
+$wcaba-primary-color:  #2271b1; // concrete color for rgba() tints
+$wcaba-border-radius:  10px;
+$wcaba-card-min-width: 180px;
+$wcaba-card-max-width: 240px;
+$wcaba-transition:     0.18s ease;
+
+// ---------------------------------------------------------------------------
+// WooCommerce's built-in address summary card.
+//
+// WC renders a "Jane Doe · 123 Main St · Edit" row once an address is complete,
+// collapsing its form behind that row's Edit button. While one of OUR cards is
+// selected it is redundant (our card shows the same data and has its own Edit),
+// so it is hidden - but ONLY in that state. When no card is selected it must stay
+// visible: it is then the only way back to WC's editable form, and hiding it left
+// customers who deselected a card with nothing to edit.
+// ---------------------------------------------------------------------------
+
+.wcaba-form-hidden .wc-block-components-address-card {
+    display: none !important;
+}
+
+// ---------------------------------------------------------------------------
+// Hide WC's inline address form when an address card is selected.
+//
+// AddressBookSelector toggles .wcaba-form-hidden on the step content parent
+// whenever selectedId is non-null. Hiding the sibling WC form elements
+// prevents the confusing "selected card + editable fields" double-UI.
+// The fields reappear automatically when the card is deselected.
+// ---------------------------------------------------------------------------
+
+.wc-block-components-checkout-step__content.wcaba-form-hidden {
+    // Collapse WC's inline address form components without removing them from
+    // the DOM. display:none breaks WC's checkout submission (validation can't
+    // focus hidden fields and fails silently). max-height:0 + overflow:hidden
+    // makes them invisible while keeping them present for WC's validation,
+    // event system, and React rendering.
+    //
+    // Registered Gutenberg blocks (wp-block-* class) are left alone so nested
+    // blocks like the billing address block are unaffected.
+    //
+    // WC's "Use same address for billing" checkbox is not part of the address form:
+    // it must stay usable, or a customer with a saved card selected could never
+    // choose a separate billing address.
+    > *:not([id^="wcaba-"]):not([class*="wp-block-"]):not(.wc-block-checkout__use-address-for-billing) {
+        max-height: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        pointer-events: none !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Region wrapper
+// ---------------------------------------------------------------------------
+
+.wcaba-selector {
+    margin-bottom: 1.25rem;
+    font-size: 0.875rem;
+    min-width: 0;
+    position: relative;
+}
+
+.wcaba-selector__label {
+    font-weight: 600;
+    margin: 0 0 0.6rem;
+    color: #1e293b;
+}
+
+.wcaba-selector__error {
+    color: #dc2626;
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.wcaba-selector__incomplete-error {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35em;
+    margin: 0 0 0.75rem;
+    padding: 0.6rem 0.85rem;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    color: #92400e;
+    font-size: 0.8125rem;
+}
+
+.wcaba-selector__incomplete-edit-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: 600;
+    color: #92400e;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:hover {
+        color: #78350f;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #f59e0b;
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+}
+
+// Footer row below the cards — always fully visible (not inside scroll container).
+.wcaba-selector__footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.6rem;
+}
+
+// "Add new address" text-link button in the footer.
+.wcaba-selector__add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: $wcaba-primary;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+    }
+
+    &:hover {
+        opacity: 0.75;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+}
+
+.wcaba-selector__manage {
+    margin: 0;
+    font-size: 0.8125rem;
+
+    a {
+        color: #64748b;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Card row
+// ---------------------------------------------------------------------------
+
+.wcaba-cards {
+    display: grid;
+    // Desktop: horizontal scroll row — cards sit side by side.
+    // auto-fill creates as many columns as fit; the min/max on each card
+    // keeps them in the right size range.
+    grid-auto-flow: column;
+    grid-auto-columns: minmax($wcaba-card-min-width, $wcaba-card-max-width);
+    gap: 0.625rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.375rem;
+
+    &::-webkit-scrollbar { height: 3px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 2px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Individual card
+// ---------------------------------------------------------------------------
+
+.wcaba-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    flex: 0 0 auto;
+    min-width: $wcaba-card-min-width;
+    max-width: $wcaba-card-max-width;
+    padding: 0.75rem 0.875rem;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: $wcaba-border-radius;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    color: #1e293b;
+    line-height: 1.45;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition:
+        border-color $wcaba-transition,
+        box-shadow   $wcaba-transition,
+        transform    $wcaba-transition,
+        background   $wcaba-transition;
+
+    // Remove default button chrome
+    appearance: none;
+    -webkit-appearance: none;
+    text-decoration: none;
+
+    // Hover state
+    &:hover {
+        border-color: rgba($wcaba-primary-color, 0.45);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transform: translateY(-1px);
+    }
+
+    // Focus state (keyboard navigation): the ring goes round the whole card
+    // when its select button has keyboard focus.
+    &:focus-visible,
+    &:has(.wcaba-card__select:focus-visible) {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 2px;
+    }
+
+    // Selected state
+    &--selected {
+        border-color: $wcaba-primary;
+        background: rgba($wcaba-primary-color, 0.04);
+        box-shadow: 0 0 0 1px $wcaba-primary, 0 2px 8px rgba(0, 0, 0, 0.08);
+
+        &:hover {
+            transform: none;
+        }
+    }
+
+    // Loading pulse on selected card
+    &--loading {
+        animation: wcaba-pulse 1s ease-in-out infinite;
+    }
+
+    // Incomplete address — soft amber border (matches the INCOMPLETE badge),
+    // deliberately not the selected blue so it never reads as active/selected.
+    &--incomplete {
+        border-color: #f2e5ba;
+
+        &:hover {
+            border-color: #d8cb9b;
+        }
+    }
+
+    // "Add new" / dashed variant
+    &--new {
+        border-style: dashed;
+        border-color: #cbd5e1;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        min-height: 100px;
+        gap: 0.35rem;
+
+        &:hover {
+            border-color: $wcaba-primary;
+            color: $wcaba-primary;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Card internals
+// ---------------------------------------------------------------------------
+
+// Checkmark badge (top-right corner of selected card)
+.wcaba-card__check {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    color: $wcaba-primary;
+
+    .wcaba-card__check-bg {
+        fill: $wcaba-primary;
+    }
+
+    .wcaba-card__check-mark {
+        fill: #fff;
+    }
+}
+
+// Incomplete address warning badge
+.wcaba-card__incomplete-badge {
+    display: inline-block;
+    padding: 0.15em 0.55em;
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+
+// Label badge (e.g. "Home", "Work")
+.wcaba-card__badge {
+    display: inline-block;
+    padding: 0.15em 0.55em;
+    background: rgba($wcaba-primary-color, 0.1);
+    color: $wcaba-primary;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+
+.wcaba-card__name {
+    font-weight: 600;
+    color: #0f172a;
+    display: block;
+}
+
+.wcaba-card__company {
+    color: #475569;
+    display: block;
+    font-size: 0.775rem;
+}
+
+.wcaba-card__line {
+    display: block;
+    color: #475569;
+}
+
+// Default flag pills
+// The select button holds the visible address. Strip the button chrome so the
+// card looks exactly as before; it fills the card's width.
+.wcaba-card__select {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    color: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: none;
+        color: inherit;
+    }
+
+    // The card draws the focus ring (see .wcaba-card); this one is the fallback
+    // for browsers without :has().
+    &:focus-visible {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 4px;
+    }
+
+    @supports selector(:has(*)) {
+        &:focus-visible {
+            outline: none;
+        }
+    }
+}
+
+.wcaba-card__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    margin-top: 0.3rem;
+}
+
+.wcaba-card__flag {
+    display: inline-block;
+    padding: 0.1em 0.45em;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 500;
+
+    &--shipping {
+        background: #f0fdf4;
+        color: #15803d; // 5:1 on the tint (WCAG AA)
+        border: 1px solid #bbf7d0;
+    }
+
+    &--billing {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+    }
+}
+
+// "Add new" card icon + label
+.wcaba-card-new__icon {
+    display: block;
+    opacity: 0.55;
+    transition: opacity $wcaba-transition;
+
+    .wcaba-card--new:hover & {
+        opacity: 1;
+    }
+}
+
+.wcaba-card-new__label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+// ---------------------------------------------------------------------------
+// Card edit buttons
+// ---------------------------------------------------------------------------
+
+// Inline "Edit" text link shown at the bottom of the SELECTED card.
+.wcaba-card__edit-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-top: 0.45rem;
+    padding: 0.2em 0.5em;
+    background: transparent;
+    border: 1px solid rgba($wcaba-primary-color, 0.3);
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: $wcaba-primary;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.01em;
+    transition: background $wcaba-transition, border-color $wcaba-transition;
+    align-self: flex-start;
+
+    &:hover {
+        background: rgba($wcaba-primary-color, 0.07);
+        border-color: rgba($wcaba-primary-color, 0.5);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 2px;
+    }
+}
+
+// Pencil icon button shown on hover when card is NOT selected.
+
+.wcaba-card__edit-btn {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #64748b; // 3:1+ for an icon control (WCAG 1.4.11)
+    font-family: inherit;
+    opacity: 0;
+    transition:
+        opacity     $wcaba-transition,
+        color       $wcaba-transition,
+        background  $wcaba-transition,
+        border-color $wcaba-transition;
+
+    .wcaba-card:hover &,
+    &:focus-visible {
+        opacity: 1;
+    }
+
+    &:hover {
+        color: $wcaba-primary;
+        background: rgba($wcaba-primary-color, 0.08);
+        border-color: rgba($wcaba-primary-color, 0.2);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 1px;
+        opacity: 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Modal overlay
+// ---------------------------------------------------------------------------
+
+.wcaba-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+    animation: wcaba-fade-in 0.15s ease;
+}
+
+// ---------------------------------------------------------------------------
+// Modal box
+// ---------------------------------------------------------------------------
+
+.wcaba-modal {
+    background: #fff;
+    border-radius: 12px;
+    width: min(560px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    animation: wcaba-slide-up 0.2s ease;
+}
+
+// Header
+.wcaba-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem 0;
+    flex-shrink: 0;
+}
+
+.wcaba-modal__title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+}
+
+.wcaba-modal__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #64748b;
+    flex-shrink: 0;
+    font-family: inherit;
+    transition: background $wcaba-transition, color $wcaba-transition;
+
+    &:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 2px;
+    }
+}
+
+// Error banner
+.wcaba-modal__error {
+    margin: 0.75rem 1.5rem 0;
+    padding: 0.6rem 0.85rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #dc2626;
+    font-size: 0.8125rem;
+}
+
+// ---------------------------------------------------------------------------
+// Modal form
+// ---------------------------------------------------------------------------
+
+.wcaba-modal__form {
+    padding: 1.25rem 1.5rem 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.wcaba-modal__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.875rem 1.125rem;
+}
+
+.wcaba-modal__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    &--full {
+        grid-column: 1 / -1;
+    }
+}
+
+.wcaba-modal__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #334155;
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    flex-wrap: wrap;
+}
+
+.wcaba-modal__hint {
+    font-weight: 400;
+    color: #64748b; // 4.8:1 on white (WCAG AA)
+    font-size: 0.75rem;
+}
+
+.wcaba-modal__req {
+    color: #dc2626;
+}
+
+// Shared input + select base styles
+.wcaba-modal__input {
+    width: 100%;
+    padding: 0.5em 0.75em;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+    color: #1e293b;
+    box-sizing: border-box;
+    transition: border-color $wcaba-transition, box-shadow $wcaba-transition;
+    outline: none;
+    margin: 0;
+
+    &:focus {
+        border-color: $wcaba-primary;
+        box-shadow: 0 0 0 3px rgba($wcaba-primary-color, 0.2);
+    }
+
+    &::placeholder {
+        color: #64748b;
+    }
+}
+
+// Select-specific
+.wcaba-modal__select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6em center;
+    background-size: 1em;
+    padding-right: 2em;
+    cursor: pointer;
+}
+
+// Checkboxes
+.wcaba-modal__checkboxes {
+    gap: 0.5rem;
+}
+
+.wcaba-modal__checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #334155;
+    cursor: pointer;
+    font-weight: 400;
+}
+
+.wcaba-modal__checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: $wcaba-primary;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+// Modal action buttons
+.wcaba-modal__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+}
+
+.wcaba-modal__btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55em 1.25em;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    font-family: inherit;
+    border: 2px solid transparent;
+    transition: background $wcaba-transition, border-color $wcaba-transition, color $wcaba-transition, filter $wcaba-transition;
+
+    &--primary {
+        background: $wcaba-primary;
+        color: #fff;
+        border-color: $wcaba-primary;
+
+        &:hover:not(:disabled) {
+            filter: brightness(0.9);
+        }
+
+        &:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        color: #64748b;
+        border-color: #e2e8f0;
+
+        &:hover {
+            background: #f8fafc;
+            color: #334155;
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $wcaba-primary;
+        outline-offset: 2px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Animations
+// ---------------------------------------------------------------------------
+
+@keyframes wcaba-pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.55; }
+}
+
+@keyframes wcaba-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes wcaba-slide-up {
+    from { transform: translateY(16px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+// ---------------------------------------------------------------------------
+// Google Places autocomplete — must appear above the modal overlay (z-index: 999999).
+// ---------------------------------------------------------------------------
+
+.pac-container {
+    z-index: 1000000 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+
+@media (max-width: 540px) {
+    // Switch from a horizontal scroll row to a 2-column grid on mobile.
+    // Avoids all parent overflow/touch-scroll conflicts inside WC checkout blocks.
+    .wcaba-cards {
+        grid-auto-flow: row;
+        grid-auto-columns: unset;
+        grid-template-columns: 1fr 1fr;
+        overflow-x: visible;
+    }
+
+    .wcaba-card {
+        min-width: 0;
+        max-width: none;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.75rem;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Reduced motion: no fades, slides, lifts or pulsing for people who ask the
+// operating system for less motion (WCAG 2.3.3).
+// ---------------------------------------------------------------------------
+
+@media (prefers-reduced-motion: reduce) {
+    .wcaba-selector,
+    .wcaba-selector *,
+    .wcaba-modal-overlay,
+    .wcaba-modal-overlay * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .wcaba-card:hover {
+        transform: none;
+    }
+}

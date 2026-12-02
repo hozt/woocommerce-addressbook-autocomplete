@@ -1,0 +1,25 @@
+{
+    "name": "woocommerce-addressbook-autocomplete",
+    "version": "1.0.9",
+    "private": true,
+    "description": "Address book with Google Places autocomplete for WooCommerce checkout blocks.",
+    "scripts": {
+        "build": "wp-scripts build src/checkout/index.js src/my-account/index.js --output-path=build",
+        "start": "wp-scripts start src/checkout/index.js src/my-account/index.js --output-path=build",
+        "test": "wp-scripts test-unit-js",
+        "test:watch": "wp-scripts test-unit-js --watch",
+        "test:php": "vendor/bin/phpunit",
+        "test:e2e": "playwright test --project=chrome",
+        "test:e2e:browsers": "playwright test --project=firefox --project=webkit --project=iphone --project=android",
+        "check": "bash bin/check.sh",
+        "release": "bash bin/build-zip.sh"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
+        "@playwright/test": "^1.62.0",
+        "@testing-library/jest-dom": "^7.0.0",
+        "@testing-library/react": "^16.3.2",
+        "@wordpress/scripts": "^30.0.0"
+    },
+    "license": "GPL-2.0-or-later"
+}
